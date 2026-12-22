@@ -272,7 +272,8 @@ class AzurePromptShields(Guardrail):
         if documents is not None:
             payload["documents"] = documents
 
-        response = requests.post(url, headers=headers, json=payload)
+        # requests removes only Authorization on a cross-origin redirect, so it would send this key to the new origin.
+        response = requests.post(url, headers=headers, json=payload, allow_redirects=False)
         if response.status_code // 100 != 2:
             msg = f"Azure Prompt Shields request failed with status code {response.status_code}: {response.text}"
             raise RuntimeError(msg)

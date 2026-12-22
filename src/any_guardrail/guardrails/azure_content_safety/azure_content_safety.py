@@ -129,8 +129,9 @@ class AzureContentSafety(ThreeStageGuardrail[AzureAnalyzeInput, AzureAnalyzeOutp
                 raise KeyError(msg) from e
 
         self.model_id = self.SUPPORTED_MODELS[0]
-        self.client = ContentSafetyClient(endpoint=endpoint, credential=credential)
-        self.blocklist_client = BlocklistClient(endpoint=endpoint, credential=credential)
+        # The SDK removes only Authorization on a cross-origin redirect, so it would send this key to the new origin.
+        self.client = ContentSafetyClient(endpoint=endpoint, credential=credential, permit_redirects=False)
+        self.blocklist_client = BlocklistClient(endpoint=endpoint, credential=credential, permit_redirects=False)
         self.threshold = threshold
 
         if score_type not in ["max", "avg"]:

@@ -208,6 +208,8 @@ class Patronus(Guardrail):
             self.endpoint,
             headers={"X-API-KEY": self.api_key, "accept": "application/json"},
             json=params,
+            # requests removes only Authorization on a cross-origin redirect, so it would send this key to the new origin.
+            allow_redirects=False,
         )
         if response.status_code != 200:
             msg = f"Request to Patronus Evaluate API failed with status code {response.status_code}: {response.text}"
